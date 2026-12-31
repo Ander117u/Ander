@@ -277,11 +277,7 @@
     }
 
     .music-box {
-      padding: 10px 12px;
-      margin: 0 0 18px;
-      border-radius: 12px;
-      background: #e9f0e9;
-      border: 1px solid rgba(36, 66, 44, 0.16);
+      display: none;
     }
 
     audio {
@@ -373,35 +369,34 @@
     </section>
 
     <article class="letter">
-      <div class="music-box">
-        <audio id="bgMusic" controls loop preload="metadata">
+      <div class="music-box" aria-hidden="true">
+        <audio id="bgMusic" loop preload="auto">
           <source src="audio.mp3" type="audio/mpeg" />
           Tu navegador no soporta audio integrado.
         </audio>
       </div>
 
-      <h1>Para mi terroncito de azúcar,</h1>
+      <h1>Mi terroncito de azúcar,</h1>
       <p>
-        Es el último día del año y espero que estés teniendo un lindo día. Me encantaría estar contigo hoy, aunque por ahora no se pueda, pero quería recordarte que conocerte este año fue de las cosas más lindas que me pasaron.
+        Es el último día del año y espero que estés teniendo un día increíble. Me encantaría estar contigo hoy, aunque por ahora no se pueda, pero quería recordarte que conocerte este año fue de las cosas más lindas que me pasaron.
       </p>
       <p>
-        Me encantan nuestras llamadas y los ratos juntos; sé que últimamente no hemos podido pasar tiempo juntos, pero espero que en los próximos días o meses podamos recuperar ese espacio para nosotros. Saber que empiezo el año con alguien tan especial como tú me hace muy feliz.
+        Me encantan nuestras llamadas y los ratos juntos; sé que últimamente nos ha costado coincidir, pero ojalá en los próximos días y meses podamos recuperar ese espacio para nosotros. Saber que empiezo el año con alguien tan especial como tú me hace muy feliz.
       </p>
       <p>
         La canción que suena es de tu banda favorita, aún recuerdo el día que hablamos sobre eso, créeme que lo recuerdo y cuando escucho alguna canción de ellos pienso en ti &lt;3.
       </p>
       <p>
-        Espero que podamos tener nuevas experiencias y momentos juntos, porque amo pasar tiempo contigo, me haces feliz y quiero seguir teniendo momentos contigo, seguir conociendo de ti.
+        Espero que podamos tener nuevas experiencias y momentos juntos, porque amo pasar tiempo contigo, me haces feliz y quiero ser parte de este nuevo año contigo a mi lado.
       </p>
       <p>
-        Ojalá pudiera decírtelo de frente, pero mientras tanto te lo mando así.
-        Te amo, mi terroncito de azúcar &lt;3.
+        Ojalá pudiera decírtelo de frente, pero mientras tanto te lo mando así. Te amo, mi terroncito de azúcar.
       </p>
       <p class="sign">Con todo mi cariño, Anderson &lt;3</p>
 
       <div class="photo-frame">
         <img src="foto.jpg" alt="Corazón con las manos a distancia" />
-        <p class="photo-caption">Este corazón con las manos que hicimos a distancia es muy especial para mí &lt;3.</p>
+        <p class="photo-caption">Este corazón con las manos que hicimos a distancia es muy especial para mí.</p>
       </div>
 
       <button class="close-btn" id="closeBtn" type="button">Cerrar sobre</button>
@@ -444,7 +439,14 @@
       if (busy || wrap.classList.contains("opened")) return;
       busy = true;
       wrap.classList.add("peeking");
-      bgMusic.play().catch(() => {});
+
+      bgMusic.currentTime = 0;
+      bgMusic.play().catch(() => {
+        document.addEventListener("pointerdown", () => {
+          bgMusic.play().catch(() => {});
+        }, { once: true });
+      });
+
       setTimeout(() => {
         wrap.classList.remove("peeking");
         wrap.classList.add("opened");
