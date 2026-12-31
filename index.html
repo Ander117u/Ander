@@ -6,10 +6,11 @@
   <title>Para mi terroncito de azúcar</title>
   <style>
     :root {
-      --bg: #eef3ee;
+      --bg: #e7efe8;
+      --stage-bg: linear-gradient(165deg, #d7e5d8 0%, #c3d7c5 55%, #b2cab5 100%);
       --paper: #faf8f2;
       --sage: #6f8f72;
-      --sage-dark: #57745a;
+      --sage-dark: #537156;
       --forest: #24422c;
       --gold: #c2a35d;
       --text: #1f2e24;
@@ -17,16 +18,28 @@
 
     * { box-sizing: border-box; }
 
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
+      width: 100%;
+      min-height: 100dvh;
+    }
+
+    body {
       display: grid;
       place-items: center;
       padding: 20px;
-      background: radial-gradient(circle at top, #f7faf6, var(--bg));
+      background: radial-gradient(circle at top, #f4f9f4, var(--bg));
       font-family: Georgia, "Times New Roman", serif;
       color: var(--text);
+      overflow: hidden;
       overflow-x: hidden;
+    }
+
+    body.letter-open {
+      overflow-y: auto;
+      align-items: start;
+      padding-top: 28px;
+      padding-bottom: 36px;
     }
 
     /* Corazones cayendo en todo momento */
@@ -41,7 +54,7 @@
     .heart {
       position: absolute;
       top: -28px;
-      color: rgba(194, 163, 93, 0.8);
+      color: rgba(194, 163, 93, 0.82);
       text-shadow: 0 2px 6px rgba(36, 66, 44, 0.14);
       animation: fall linear infinite;
       user-select: none;
@@ -118,8 +131,8 @@
     }
 
     @keyframes floatEnvelope {
-      0%, 100% { transform: translateY(0) rotate(-0.5deg); }
-      50% { transform: translateY(-9px) rotate(0.5deg); }
+      0%, 100% { transform: translateY(0) rotate(-0.4deg); }
+      50% { transform: translateY(-7px) rotate(0.4deg); }
     }
 
     @keyframes sheenSweep {
@@ -130,7 +143,7 @@
     @keyframes pulseSeal {
       0%, 100% {
         transform: translate(-50%, -50%) scale(1);
-        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
       }
       50% {
         transform: translate(-50%, -50%) scale(1.06);
@@ -146,7 +159,22 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      perspective: 1100px;
+      perspective: 1200px;
+    }
+
+    /* Fondo verde decorativo donde va el sobre */
+    .envelope-stage {
+      width: 100%;
+      padding: 36px 18px 28px;
+      border-radius: 26px;
+      background: var(--stage-bg);
+      border: 1.5px solid rgba(83, 113, 86, 0.35);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.65),
+        0 20px 44px rgba(36, 66, 44, 0.16);
+      transition: opacity 0.45s ease, transform 0.45s ease, max-height 0.5s ease, padding 0.45s ease;
+      max-height: 420px;
+      overflow: hidden;
     }
 
     .envelope-wrap {
@@ -154,82 +182,126 @@
       cursor: pointer;
       user-select: none;
       animation: floatEnvelope 3.6s ease-in-out infinite;
-      transition: transform 0.45s ease, opacity 0.45s ease, max-height 0.45s ease;
-      max-height: 280px;
-      overflow: hidden;
     }
 
     .envelope-wrap:hover {
       animation-play-state: paused;
-      transform: translateY(-5px) scale(1.015);
+      transform: translateY(-4px);
     }
 
     .envelope {
       position: relative;
       width: 100%;
       height: 230px;
-      border-radius: 20px;
-      overflow: hidden;
-      background: linear-gradient(160deg, #799a7c, var(--sage));
-      border: 2px solid rgba(194, 163, 93, 0.78);
-      box-shadow: 0 20px 42px rgba(36, 66, 44, 0.24);
+      border-radius: 16px;
+      background: #48644b;
+      box-shadow: 0 18px 32px rgba(36, 66, 44, 0.25);
       transform-style: preserve-3d;
+      overflow: visible;
     }
 
-    /* Brillo que cruza el sobre cerrado */
-    .envelope::after {
+    /* Hoja interior que asoma y sube al abrir */
+    .inner-paper {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 8px;
+      height: 185px;
+      border-radius: 12px;
+      background: var(--paper);
+      border: 1px solid rgba(194, 163, 93, 0.55);
+      box-shadow: 0 -4px 14px rgba(36, 66, 44, 0.14);
+      z-index: 2;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+    }
+
+    .paper-line {
+      width: 72%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(36, 66, 44, 0.14);
+    }
+
+    .paper-line.short {
+      width: 46%;
+    }
+
+    /* Solapas laterales e inferior (forma real de sobre) */
+    .pocket-left {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #77987a, #638366);
+      clip-path: polygon(0 0, 54% 54%, 0 100%);
+      border-radius: 16px;
+      z-index: 3;
+    }
+
+    .pocket-right {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(225deg, #739476, #5d7c60);
+      clip-path: polygon(100% 0, 46% 54%, 100% 100%);
+      border-radius: 16px;
+      z-index: 3;
+    }
+
+    .pocket-bottom {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #68886b, #567358);
+      clip-path: polygon(0 100%, 50% 44%, 100% 100%);
+      border-radius: 16px;
+      border-top: 1px solid rgba(194, 163, 93, 0.4);
+      z-index: 4;
+    }
+
+    /* Brillo diagonal sobre el frente */
+    .sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .sheen::after {
       content: "";
       position: absolute;
       inset: 0;
       width: 45%;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(255, 250, 230, 0.28),
-        transparent
-      );
+      background: linear-gradient(90deg, transparent, rgba(255, 250, 230, 0.26), transparent);
       animation: sheenSweep 4.2s ease-in-out infinite;
-      pointer-events: none;
-      z-index: 4;
     }
 
+    /* Solapa superior triangular */
     .flap {
       position: absolute;
-      inset: 0 0 auto 0;
-      height: 136px;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 132px;
       background: linear-gradient(180deg, #8fb092 0%, var(--sage-dark) 100%);
       clip-path: polygon(0 0, 50% 100%, 100% 0);
+      border-top-left-radius: 16px;
+      border-top-right-radius: 16px;
       transform-origin: top center;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 3;
-      border-bottom: 1px solid rgba(194, 163, 93, 0.45);
-      backface-visibility: hidden;
-    }
-
-    .inner-glow {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 22%, rgba(250, 248, 242, 0.55), transparent 62%);
-      opacity: 0;
-      transition: opacity 0.45s ease;
-      z-index: 1;
-    }
-
-    .pocket-lines {
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(28deg, rgba(36, 66, 44, 0.16) 0%, transparent 52%),
-        linear-gradient(-28deg, rgba(36, 66, 44, 0.16) 0%, transparent 52%);
-      z-index: 2;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 6;
+      filter: drop-shadow(0 5px 8px rgba(36, 66, 44, 0.22));
     }
 
     .seal {
       position: absolute;
       left: 50%;
-      top: 56%;
+      top: 58%;
       transform: translate(-50%, -50%);
-      z-index: 5;
+      z-index: 7;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
@@ -240,7 +312,7 @@
       border-radius: 999px;
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 0.9rem;
-      border: 1px solid var(--gold);
+      border: 1.5px solid var(--gold);
       animation: pulseSeal 2.5s ease-in-out infinite;
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
@@ -250,20 +322,21 @@
       animation: none;
     }
 
-    .scene.opening .envelope::after,
-    .scene.open .envelope::after {
+    .scene.opening .sheen::after,
+    .scene.open .sheen::after {
       animation: none;
       opacity: 0;
     }
 
     .scene.opening .flap,
     .scene.open .flap {
-      transform: rotateX(172deg);
+      transform: rotateX(175deg);
+      z-index: 1;
     }
 
-    .scene.opening .inner-glow,
-    .scene.open .inner-glow {
-      opacity: 1;
+    .scene.opening .inner-paper,
+    .scene.open .inner-paper {
+      transform: translateY(-76px);
     }
 
     .scene.opening .seal,
@@ -271,12 +344,16 @@
       animation: none;
       opacity: 0;
       transform: translate(-50%, -70%) scale(0.88);
+      pointer-events: none;
     }
 
-    .scene.open .envelope-wrap {
+    .scene.open .envelope-stage {
       opacity: 0;
-      transform: translateY(-22px) scale(0.95);
+      transform: translateY(-20px) scale(0.96);
       max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-width: 0;
       pointer-events: none;
     }
 
@@ -301,7 +378,7 @@
     }
 
     .scene.open .letter {
-      max-height: 2600px;
+      max-height: 2800px;
       opacity: 1;
       padding: 24px 20px;
       transform: translateY(0) scale(1);
@@ -380,7 +457,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .heart, .sparkle, .burst-heart, .envelope-wrap, .envelope::after, .seal {
+      .heart, .sparkle, .burst-heart, .envelope-wrap, .sheen::after, .seal {
         animation: none;
       }
     }
@@ -388,14 +465,23 @@
 </head>
 <body>
   <main class="scene" id="scene">
-    <div class="envelope-wrap" id="envelope" role="button" tabindex="0" aria-label="Abrir carta">
-      <div class="envelope">
-        <div class="inner-glow"></div>
-        <div class="pocket-lines"></div>
-        <div class="flap"></div>
-        <div class="seal">Toca para abrir · Fin de año</div>
+    <section class="envelope-stage" aria-label="Sobre de carta">
+      <div class="envelope-wrap" id="envelope" role="button" tabindex="0" aria-label="Abrir carta">
+        <div class="envelope">
+          <div class="inner-paper" aria-hidden="true">
+            <span class="paper-line short"></span>
+            <span class="paper-line"></span>
+            <span class="paper-line"></span>
+          </div>
+          <div class="pocket-left"></div>
+          <div class="pocket-right"></div>
+          <div class="pocket-bottom"></div>
+          <div class="sheen"></div>
+          <div class="flap"></div>
+          <div class="seal">Toca para abrir · Fin de año</div>
+        </div>
       </div>
-    </div>
+    </section>
 
     <article class="letter">
       <div class="music-box">
@@ -520,8 +606,9 @@
       setTimeout(() => {
         scene.classList.remove("opening");
         scene.classList.add("open");
+        document.body.classList.add("letter-open");
         isTransitioning = false;
-      }, 720);
+      }, 780);
     }
 
     envelope.addEventListener("click", openLetter);
@@ -534,6 +621,8 @@
 
     closeBtn.addEventListener("click", () => {
       scene.classList.remove("open", "opening");
+      document.body.classList.remove("letter-open");
+      window.scrollTo({ top: 0, behavior: "smooth" });
       bgMusic.pause();
     });
   </script>
