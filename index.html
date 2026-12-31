@@ -29,25 +29,19 @@
       overflow-x: hidden;
     }
 
-    /* Capa de corazones cayendo */
+    /* Corazones cayendo en todo momento */
     .hearts-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
       overflow: hidden;
       z-index: 20;
-      opacity: 0;
-      transition: opacity 0.4s ease;
-    }
-
-    .scene.open ~ .hearts-layer {
-      opacity: 1;
     }
 
     .heart {
       position: absolute;
       top: -28px;
-      color: rgba(194, 163, 93, 0.72);
+      color: rgba(194, 163, 93, 0.78);
       text-shadow: 0 2px 6px rgba(36, 66, 44, 0.14);
       animation: fall linear infinite;
       user-select: none;
@@ -58,15 +52,50 @@
         transform: translate3d(0, -10vh, 0) rotate(0deg);
         opacity: 0;
       }
-      12% {
-        opacity: 0.9;
-      }
-      88% {
-        opacity: 0.85;
-      }
+      12% { opacity: 0.9; }
+      88% { opacity: 0.85; }
       100% {
         transform: translate3d(var(--drift, 18px), 108vh, 0) rotate(var(--spin, 24deg));
         opacity: 0;
+      }
+    }
+
+    /* Ráfaga al abrir el sobre */
+    .burst-heart {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      color: rgba(194, 163, 93, 0.95);
+      pointer-events: none;
+      z-index: 30;
+      user-select: none;
+      animation: burstOut 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstOut {
+      0% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--bx, 0px)), calc(-50% + var(--by, -120px))) scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    @keyframes floatEnvelope {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes pulseSeal {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.2);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.05);
+        box-shadow: 0 12px 26px rgba(194, 163, 93, 0.35);
       }
     }
 
@@ -85,10 +114,16 @@
       width: 100%;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.35s ease, opacity 0.35s ease;
+      animation: floatEnvelope 3.8s ease-in-out infinite;
+      transition: transform 0.45s ease, opacity 0.45s ease, max-height 0.45s ease;
+      max-height: 280px;
+      overflow: hidden;
     }
 
-    .envelope-wrap:hover { transform: translateY(-3px); }
+    .envelope-wrap:hover {
+      animation-play-state: paused;
+      transform: translateY(-4px) scale(1.01);
+    }
 
     .envelope {
       position: relative;
@@ -99,27 +134,38 @@
       background: linear-gradient(160deg, #799a7c, var(--sage));
       border: 2px solid rgba(194, 163, 93, 0.72);
       box-shadow: 0 20px 42px rgba(36, 66, 44, 0.22);
+      transform-style: preserve-3d;
     }
 
     .flap {
       position: absolute;
       inset: 0 0 auto 0;
-      height: 132px;
-      background: linear-gradient(180deg, #86a789 0%, var(--sage-dark) 100%);
+      height: 136px;
+      background: linear-gradient(180deg, #8fb092 0%, var(--sage-dark) 100%);
       clip-path: polygon(0 0, 50% 100%, 100% 0);
       transform-origin: top center;
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 2;
-      border-bottom: 1px solid rgba(194, 163, 93, 0.35);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 3;
+      border-bottom: 1px solid rgba(194, 163, 93, 0.45);
+      backface-visibility: hidden;
+    }
+
+    .inner-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 22%, rgba(250, 248, 242, 0.55), transparent 62%);
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      z-index: 1;
     }
 
     .pocket-lines {
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(28deg, rgba(36, 66, 44, 0.14) 0%, transparent 52%),
-        linear-gradient(-28deg, rgba(36, 66, 44, 0.14) 0%, transparent 52%);
-      z-index: 1;
+        linear-gradient(28deg, rgba(36, 66, 44, 0.16) 0%, transparent 52%),
+        linear-gradient(-28deg, rgba(36, 66, 44, 0.16) 0%, transparent 52%);
+      z-index: 2;
     }
 
     .seal {
@@ -127,7 +173,7 @@
       left: 50%;
       top: 56%;
       transform: translate(-50%, -50%);
-      z-index: 3;
+      z-index: 4;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
@@ -139,24 +185,38 @@
       font-family: system-ui, -apple-system, sans-serif;
       font-size: 0.9rem;
       border: 1px solid var(--gold);
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.2);
+      animation: pulseSeal 2.6s ease-in-out infinite;
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
+    /* Fase 1: se ve la solapa abrirse y el brillo interno */
+    .scene.opening .envelope-wrap,
+    .scene.open .envelope-wrap {
+      animation: none;
+    }
+
+    .scene.opening .flap,
     .scene.open .flap {
-      transform: rotateX(175deg);
+      transform: rotateX(172deg);
     }
 
+    .scene.opening .inner-glow,
+    .scene.open .inner-glow {
+      opacity: 1;
+    }
+
+    .scene.opening .seal,
     .scene.open .seal {
+      animation: none;
       opacity: 0;
-      transform: translate(-50%, -65%) scale(0.92);
+      transform: translate(-50%, -70%) scale(0.88);
     }
 
+    /* Fase 2: el sobre se desvanece y entra la carta */
     .scene.open .envelope-wrap {
       opacity: 0;
-      transform: translateY(-18px) scale(0.96);
+      transform: translateY(-22px) scale(0.95);
       max-height: 0;
-      overflow: hidden;
       pointer-events: none;
     }
 
@@ -168,23 +228,23 @@
       max-height: 0;
       opacity: 0;
       overflow: hidden;
-      transform: translateY(22px);
+      transform: translateY(28px) scale(0.98);
       box-shadow: 0 18px 40px rgba(36, 66, 44, 0.16);
       border: 1px solid rgba(36, 66, 44, 0.14);
       line-height: 1.65;
       pointer-events: none;
       transition:
-        max-height 0.7s ease 0.12s,
-        opacity 0.45s ease 0.2s,
-        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.15s,
-        padding 0.45s ease 0.15s;
+        max-height 0.75s ease,
+        opacity 0.5s ease 0.08s,
+        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.5s ease;
     }
 
     .scene.open .letter {
       max-height: 2600px;
       opacity: 1;
       padding: 24px 20px;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
       pointer-events: auto;
     }
 
@@ -260,7 +320,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .heart { animation: none; display: none; }
+      .heart, .burst-heart, .envelope-wrap, .seal { animation: none; }
     }
   </style>
 </head>
@@ -268,6 +328,7 @@
   <main class="scene" id="scene">
     <div class="envelope-wrap" id="envelope" role="button" tabindex="0" aria-label="Abrir carta">
       <div class="envelope">
+        <div class="inner-glow"></div>
         <div class="pocket-lines"></div>
         <div class="flap"></div>
         <div class="seal">Toca para abrir · Fin de año</div>
@@ -315,11 +376,9 @@
     const bgMusic = document.getElementById("bgMusic");
     const heartsLayer = document.getElementById("heartsLayer");
 
-    let heartTimer = null;
+    let isTransitioning = false;
 
     function spawnHeart() {
-      if (!scene.classList.contains("open")) return;
-
       const heart = document.createElement("span");
       heart.className = "heart";
       heart.textContent = "♥";
@@ -340,24 +399,40 @@
       setTimeout(() => heart.remove(), duration * 1000 + 200);
     }
 
-    function startHearts() {
-      stopHearts();
-      for (let i = 0; i < 6; i++) {
-        setTimeout(spawnHeart, i * 240);
+    function spawnBurst() {
+      const count = 14;
+      for (let i = 0; i < count; i++) {
+        const h = document.createElement("span");
+        h.className = "burst-heart";
+        h.textContent = "♥";
+        const bx = (Math.random() * 240 - 120).toFixed(0) + "px";
+        const by = (-60 - Math.random() * 150).toFixed(0) + "px";
+        h.style.fontSize = (12 + Math.random() * 10).toFixed(0) + "px";
+        h.style.setProperty("--bx", bx);
+        h.style.setProperty("--by", by);
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 950);
       }
-      heartTimer = setInterval(spawnHeart, 520);
     }
 
-    function stopHearts() {
-      clearInterval(heartTimer);
-      heartTimer = null;
-      heartsLayer.innerHTML = "";
+    for (let i = 0; i < 6; i++) {
+      setTimeout(spawnHeart, i * 260);
     }
+    setInterval(spawnHeart, 560);
 
     function openLetter() {
-      scene.classList.add("open");
-      startHearts();
+      if (isTransitioning || scene.classList.contains("open")) return;
+      isTransitioning = true;
+
+      scene.classList.add("opening");
+      spawnBurst();
       bgMusic.play().catch(() => {});
+
+      setTimeout(() => {
+        scene.classList.remove("opening");
+        scene.classList.add("open");
+        isTransitioning = false;
+      }, 720);
     }
 
     envelope.addEventListener("click", openLetter);
@@ -369,10 +444,11 @@
     });
 
     closeBtn.addEventListener("click", () => {
-      scene.classList.remove("open");
-      stopHearts();
+      scene.classList.remove("open", "opening");
       bgMusic.pause();
     });
   </script>
 </body>
+</html>
+y>
 </html>
